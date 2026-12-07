@@ -14,7 +14,7 @@ from werkzeug.exceptions import BadRequest, NotFound
 
 from data import CaptureInfo
 from Grapher import Grapher
-from MotionRecorder import get_camera_settings, apply_camera_settings
+import CameraControl
 
 
 logger = logging.getLogger(__name__)
@@ -82,12 +82,12 @@ def create(camera, config: OmegaConf):
 	def camera_controls():
 		if request.method == 'POST':
 			try:
-				apply_camera_settings(camera, request.get_json() or {})
+				CameraControl.apply_settings(request.get_json() or {})
 			except (AttributeError, PiCameraValueError) as e:
 				log_and_abort(BadRequest.code, str(e))
 			return 'Ok'
 		else:
-			return get_camera_settings(camera, config.camera)
+			return CameraControl.get_settings(config.camera)
 
 
 	@app.route('/captures')

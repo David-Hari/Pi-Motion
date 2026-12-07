@@ -11,6 +11,7 @@ from picamerax.exc import PiCameraNotRecording
 from omegaconf import OmegaConf
 
 from MotionVectorReader import MotionVectorReader
+import CameraControl
 from data import CaptureInfo
 
 
@@ -26,9 +27,9 @@ class MotionRecorder(threading.Thread):
 	Enables writing the video frames to file if motion is detected.
 	"""
 
-	def __init__(self, config: OmegaConf):
+	def __init__(self, camera: PiCamera, config: OmegaConf):
 		super().__init__()
-		self.camera = None
+		self.camera = camera
 		self.stream = None
 		self.motion = None
 		self.config = config
@@ -42,7 +43,7 @@ class MotionRecorder(threading.Thread):
 		self.output_dir = config.staging_dir
 		self.captures = queue.Queue()
 
-		# With clock_mode='raw' (see `start_camera`), timestamp is microseconds since system boot.
+		# With clock_mode='raw' (see `start_recording`), timestamp is microseconds since system boot.
 		# Get boot time here to calculate absolute time of recording.
 		with open('/proc/uptime') as f:
 			uptime_seconds = float(f.read().split()[0])
@@ -50,7 +51,7 @@ class MotionRecorder(threading.Thread):
 
 
 	def __enter__(self):
-		self.start_camera()
+		self.start_recording()
 		threading.Thread(name='annotate', target=self.annotate_with_datetime, args=(self.camera,), daemon=True).start()
 		logger.info('Motion recorder ready')
 		return self
@@ -73,15 +74,13 @@ class MotionRecorder(threading.Thread):
 			pass
 
 
-	def start_camera(self):
+	def start_recording(self):
 		"""
 		Sets up PiCamera to record H.264 High/4.1 profile video with enough intra frames that there is
 		at least one in the in-memory circular buffer when motion is detected.
 		"""
-		logger.info('Starting camera')
+		logger.info('Starting recording')
 		camera_settings = self.config.camera
-		self.camera = PiCamera(clock_mode='raw', sensor_mode=camera_settings.sensor_mode,
-		                       resolution=(self.width, self.height), framerate=camera_settings.framerate)
 		self.stream = PiCameraCircularIO(self.camera, seconds=self.seconds_pre + 1, bitrate=camera_settings.bitrate)
 		self.motion = MotionVectorReader(self.camera, boot_timestamp=int(self.boot_time.timestamp() * 1000000),
 		                                 pre_frames=self.seconds_pre * camera_settings.framerate, config=self.config)
@@ -89,7 +88,7 @@ class MotionRecorder(threading.Thread):
 		                            format='h264', profile='high', level='4.1', bitrate=camera_settings.bitrate,
 		                            intra_period=self.seconds_pre * camera_settings.framerate // 2)
 		try:
-			apply_camera_settings(self.camera, camera_settings)
+			CameraControl.apply_settings(camera_settings)
 		except AttributeError as e:
 			logger.warning(str(e))
 
@@ -163,22 +162,5 @@ class MotionRecorder(threading.Thread):
 
 
 	def get_camera_time(self):
-		"""With clock_mode='raw' (see `start_camera`), camera's timestamp is microseconds since system boot."""
+		"""With clock_mode='raw' (see `start_recording`), camera's timestamp is microseconds since system boot."""
 		return timedelta(microseconds=self.camera.timestamp)
-
-
-def get_camera_settings(camera: PiCamera, settings):
-	"""
-	Return a dict containing the values of the settings in the given list
-	"""
-	return {key: getattr(camera, key) for key in settings if key not in CAMERA_SETTINGS_TO_IGNORE}
-
-
-def apply_camera_settings(camera: PiCamera, settings: dict):
-	"""
-	Iterate over all the settings in the given dictionary and set the property with the same name in the camera object
-	"""
-	for key in settings:
-		if key in CAMERA_SETTINGS_TO_IGNORE or settings[key] is None:
-			continue
-		setattr(camera, key, settings[key])

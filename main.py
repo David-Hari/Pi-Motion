@@ -4,10 +4,12 @@ import logging
 from pathlib import Path
 import shutil
 from dataclasses import dataclass
+from picamerax import PiCamera
 from omegaconf import OmegaConf, MISSING
 from typing import Optional
 
 from MotionRecorder import MotionRecorder
+import CameraControl
 from data import write_frame_stats
 import webserver
 
@@ -70,9 +72,13 @@ config.video_dir.mkdir(exist_ok=True)
 config.data_dir.mkdir(exist_ok=True)
 
 try:
-	with MotionRecorder(config) as recorder:
+	camera_settings = config.camera
+	camera = PiCamera(clock_mode='raw', sensor_mode=camera_settings.sensor_mode,
+	                  resolution=(camera_settings.width, camera_settings.height), framerate=camera_settings.framerate)
+	CameraControl.set_camera(camera)
+	with MotionRecorder(camera, config) as recorder:
 		recorder.start()
-		web_app = webserver.create(recorder.camera, config)
+		web_app = webserver.create(camera, config)
 		webserver.run(web_app, host='0.0.0.0', port=config.web_port)
 		while True:
 			capture = recorder.captures.get()
