@@ -162,5 +162,5 @@ class MotionRecorder(threading.Thread):
 
 
 	def get_camera_time(self):
-		"""With clock_mode='raw' (see `start_recording`), camera's timestamp is microseconds since system boot."""
+		""" With clock_mode='raw' (see `start_recording`), camera's timestamp is microseconds since system boot. """
 		return timedelta(microseconds=self.camera.timestamp)
