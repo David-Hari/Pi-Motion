@@ -32,7 +32,7 @@ def create(camera, config: OmegaConf):
 	app = Flask(__name__, static_folder=web_dir, template_folder=web_dir)
 
 	def mjpeg_generator():
-		"""Helper to produce MJPEG frames from the camera."""
+		""" Helper to produce MJPEG frames from the camera. """
 		if camera is None:
 			# No camera yet — yield a 1x1 black jpeg
 			default = b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + open('/dev/null','rb').read(0) + b'\r\n'
@@ -68,17 +68,17 @@ def create(camera, config: OmegaConf):
 
 	@app.route('/live')
 	def live():
-		"""Live stream page"""
+		""" Live stream page """
 		return flask.render_template('live.html', awb_modes=PiCamera.AWB_MODES, exposure_modes=PiCamera.EXPOSURE_MODES)
 
 
 	@app.route('/live/stream')
 	def live_stream():
-		"""Live MJPEG stream"""
+		""" Live MJPEG stream """
 		return Response(mjpeg_generator(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 
-	@app.route('/controls', methods=['GET', 'POST'])
+	@app.route('/controls/settings', methods=['GET', 'POST'])
 	def camera_controls():
 		if request.method == 'POST':
 			try:
@@ -90,9 +90,41 @@ def create(camera, config: OmegaConf):
 			return CameraControl.get_settings(config.camera)
 
 
+	@app.route('/controls/position', methods=['POST'])
+	def set_camera_position():
+		data = request.get_json()
+		if 'pan' in data or 'tilt' in data:
+			try:
+				CameraControl.set_position(data.get('pan'), data.get('tilt'))
+				return 'Ok'
+			except ValueError as e:
+				log_and_abort(BadRequest.code, str(e))
+		else:
+			log_and_abort(BadRequest.code, 'Expected pan and tilt angles')
+
+
+	@app.route('/controls/move/start', methods=['POST'])
+	def start_camera_movement():
+		data = request.get_json()
+		if 'axis' in data or 'direction' in data:
+			try:
+				CameraControl.start_moving(data.get('axis'), data.get('direction'))
+				return 'Ok'
+			except ValueError as e:
+				log_and_abort(BadRequest.code, str(e))
+		else:
+			log_and_abort(BadRequest.code, 'Expected axis (pan or tilt) or direction (-1, 0 or 1)')
+
+
+	@app.route('/controls/move/stop', methods=['POST'])
+	def stop_camera_movement():
+		CameraControl.stop_moving()
+		return 'Ok'
+
+
 	@app.route('/captures')
 	def captures():
-		"""List files in the video directory"""
+		""" List files in the video directory """
 		items = []
 		grouped = OrderedDict()
 		if video_dir.exists():

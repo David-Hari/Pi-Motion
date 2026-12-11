@@ -124,6 +124,14 @@
 			<label for="annotate_text_size">Annotate text size</label>
 			<input type="number" id="annotate_text_size" min="6" max="160">
 		</div>
+		<div id="movement-controls" aria-label="Camera position">
+			<span class="label">Camera position</span>
+			<button type="button" class="up" aria-label="Tilt up" title="Up">&#9650;</button>
+			<button type="button" class="left" data-tilt="0" aria-label="Pan left" title="Left">&#9664;</button>
+			<button type="button" class="center" data-tilt="0" aria-label="Center" title="Center">&#9678;</button>
+			<button type="button" class="right" data-tilt="0" aria-label="Pan right" title="Right">&#9654;</button>
+			<button type="button" class="down" data-tilt="-5" aria-label="Tilt down" title="Down">&#9660;</button>
+		</div>
 	</div>
 </div>
 </body>

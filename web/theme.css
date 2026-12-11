@@ -1,7 +1,6 @@
 
 :root {
 	--text-colour: hsl(0deg 0% 93%);
-	--icon-filter: brightness(93%);   /* For svg, as it does not take foreground colour. Assumes svg is white */
 	--primary-colour-hue: 271deg;
 	--primary-colour: hsl(var(--primary-colour-hue) 50% 40%);
 	--primary-colour-highlight: hsl(var(--primary-colour-hue) 60% 60%);
@@ -26,6 +25,43 @@ a:visited {
 
 
 /********************************/
+/*  UI elements                 */
+/********************************/
+
+button {
+	color: var(--text-colour);
+	background: linear-gradient(to bottom, hsl(0deg 0% 26%), hsl(0deg 0% 20%));
+	border-color: hsl(0deg 0% 38%);
+}
+
+button:hover {
+	background: linear-gradient(to bottom, hsl(var(--primary-colour-hue) 60% 60%), hsl(var(--primary-colour-hue) 50% 40%));
+	border-color: var(--primary-colour-highlight);
+}
+
+button:active {
+	background: linear-gradient(to bottom, hsl(var(--primary-colour-hue) 50% 40%), hsl(var(--primary-colour-hue) 60% 60%));
+}
+
+/* For SVG icons, as it does not take foreground colour. Assumes svg is white */
+button img {
+	filter: brightness(93%);
+}
+
+input {
+	accent-color: var(--primary-colour);
+}
+
+select,
+input[type="text"],
+input[type="number"] {
+	background: hsl(0deg 0% 18%);
+	color: var(--text-colour);
+	border: 1px solid hsl(0deg 0% 26%);
+}
+
+
+/********************************/
 /*  Tabs                        */
 /********************************/
 
@@ -44,14 +80,23 @@ a:visited {
 
 
 /********************************/
+/*  Movement controls           */
+/********************************/
+
+#movement-controls button.active {
+	background: hsl(var(--primary-colour-hue) 60% 40%);
+}
+
+
+/********************************/
 /*  Captures page               */
 /********************************/
 
 .captures table tr.day-header td::after {
 	content: "";
-    display: block;
-    width: 100%;
-    border-bottom-color: hsl(0deg 0% 40%);
+	display: block;
+	width: 100%;
+	border-bottom-color: hsl(0deg 0% 40%);
 }
 
 .captures table tr.item:not(:hover):nth-child(even) {
@@ -73,31 +118,13 @@ a:visited {
 }
 
 .captures td.download img {
-	filter: var(--icon-filter);
+	filter: brightness(93%);
 }
 
 
 /********************************/
 /*  Video controls              */
 /********************************/
-
-.video-player .controls button {
-	background: transparent;
-	border-color: hsl(0deg 0% 20%);
-}
-
-.video-player .controls button img {
-	filter: var(--icon-filter);
-}
-
-.video-player .controls button:hover {
-	border-color: var(--primary-colour-highlight);
-	background: var(--primary-colour);
-}
-
-.video-player .controls button:active {
-	background: hsl(var(--primary-colour-hue) 60% 40%);
-}
 
 .progress-bar {
 	border-color: hsl(0deg 0% 25%);
@@ -120,21 +147,4 @@ a:visited {
 
 .progress-bar .thumb:hover {
 	border-color: hsl(var(--primary-colour-hue) 50% 60%);
-}
-
-
-/********************************/
-/*  UI elements                 */
-/********************************/
-
-input {
-	accent-color: var(--primary-colour);
-}
-
-select,
-input[type="text"],
-input[type="number"] {
-	background: hsl(0deg 0% 18%);
-	color: var(--text-colour);
-	border: 1px solid hsl(0deg 0% 26%);
 }

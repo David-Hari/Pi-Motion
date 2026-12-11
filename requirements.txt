@@ -3,3 +3,4 @@ numpy
 omegaconf
 flask
 Pillow
+rpi-hardware-pwm

@@ -72,6 +72,7 @@ config.video_dir.mkdir(exist_ok=True)
 config.data_dir.mkdir(exist_ok=True)
 
 try:
+	CameraControl.initialize_servos()
 	camera_settings = config.camera
 	camera = PiCamera(clock_mode='raw', sensor_mode=camera_settings.sensor_mode,
 	                  resolution=(camera_settings.width, camera_settings.height), framerate=camera_settings.framerate)
@@ -99,6 +100,5 @@ try:
 			write_frame_stats(config.data_dir, capture_info.name, frame_stats)
 
 			recorder.captures.task_done()
-except (KeyboardInterrupt, SystemExit):
-	logger.info('Shutting down')
-	exit()
+finally:
+	CameraControl.disable_servos()

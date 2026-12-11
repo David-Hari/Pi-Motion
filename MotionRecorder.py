@@ -59,6 +59,7 @@ class MotionRecorder(threading.Thread):
 
 	def __exit__(self, type, value, traceback):
 		if self.camera.recording:
+			logger.info('Stopping recording')
 			self.camera.stop_recording()
 
 
